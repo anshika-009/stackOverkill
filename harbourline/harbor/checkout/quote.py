@@ -15,7 +15,7 @@ class QuoteService:
 
     def quote(self, cart, coupon=None) -> dict:
         """cart is a list of (sku, quantity) pairs."""
-        key = (tuple(cart), coupon)
+        key = (tuple(cart), coupon, self.catalog.revision)
         if key not in self._cache:
             self._cache[key] = self._build(cart, coupon)
         return self._cache[key]

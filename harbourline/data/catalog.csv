@@ -1,0 +1,8 @@
+sku,name,price,tax_class
+ROPE-10,Mooring rope 10m,24.00,standard
+FEND-S,Boat fender small,18.5,standard
+LAMP-LED,LED deck lamp,42.99,standard
+CHART-A1,Coastal chart A1,11.35,reduced
+TEA-TIN,Galley tea tin,3.33,reduced
+ENGINE-K,Engine service kit,"1,249.90",standard
+GIFT-25,Gift card 25,25,exempt

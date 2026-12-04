@@ -1,0 +1,10 @@
+{"source": "dock-east", "event_id": 1, "seq": 1, "at": "2026-11-02T08:00:00+00:00", "kind": "receive", "sku": "ROPE-10", "qty": 40}
+{"source": "dock-east", "event_id": 2, "seq": 2, "at": "2026-11-02T08:05:00+00:00", "kind": "receive", "sku": "FEND-S", "qty": 25}
+{"source": "dock-west", "event_id": 1, "seq": 1, "at": "2026-11-02T08:10:00+00:00", "kind": "receive", "sku": "LAMP-LED", "qty": 12}
+{"source": "dock-west", "event_id": 2, "seq": 2, "at": "2026-11-02T14:00:00+05:30", "kind": "stocktake", "sku": "ROPE-10", "qty": 36}
+{"source": "dock-east", "event_id": 3, "seq": 3, "at": "2026-11-02T09:15:00+00:00", "kind": "ship", "sku": "ROPE-10", "qty": 6}
+{"source": "dock-east", "event_id": 3, "seq": 3, "at": "2026-11-02T09:15:00+00:00", "kind": "ship", "sku": "ROPE-10", "qty": 6}
+{"source": "office", "event_id": 2, "seq": 1, "at": "2026-11-02T10:00:00+00:00", "kind": "receive", "sku": "CHART-A1", "qty": 30}
+{"source": "office", "event_id": 7, "seq": 2, "at": "2026-11-02T11:00:00+00:00", "kind": "adjust", "sku": "TEA-TIN", "qty": -3}
+{"source": "dock-east", "event_id": 7, "seq": 4, "at": "2026-11-02T12:00:00+00:00", "kind": "receive", "sku": "TEA-TIN", "qty": 20}
+{"source": "office", "event_id": 8, "seq": 3, "at": "2026-11-02T12:30:00+00:00", "kind": "void", "ref": 7, "sku": "TEA-TIN", "qty": 0}

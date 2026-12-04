@@ -1,5 +1,7 @@
 """Builds the price quote a customer sees before paying."""
 
+import copy
+
 from harbor.checkout.discounts import allocate, bulk_discount, coupon_discount
 from harbor.checkout.tax import tax_for
 
@@ -15,10 +17,10 @@ class QuoteService:
 
     def quote(self, cart, coupon=None) -> dict:
         """cart is a list of (sku, quantity) pairs."""
-        key = (tuple(cart), coupon, self.catalog.revision)
+        key = (tuple(tuple(item) for item in cart), coupon, self.catalog.revision)
         if key not in self._cache:
             self._cache[key] = self._build(cart, coupon)
-        return self._cache[key]
+        return copy.deepcopy(self._cache[key])
 
     def _apply_bulk(self, goods) -> None:
         for line in goods:

@@ -1,6 +1,7 @@
 """Rebuilds stock levels from the warehouse event feed."""
 
 import json
+from datetime import datetime
 
 
 def load_events(path) -> list:
@@ -9,7 +10,7 @@ def load_events(path) -> list:
 
 
 def _sort_key(event):
-    return (event["at"], event["source"], event["seq"])
+    return (datetime.fromisoformat(event["at"]), event["source"], event["seq"])
 
 
 def replay(events) -> dict:

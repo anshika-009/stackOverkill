@@ -1,45 +1,71 @@
-"""Rebuilds stock levels from the warehouse event feed."""
+"""Holds stock for a customer while they pay."""
 
-import json
-from datetime import datetime
+import copy
+from datetime import timedelta, timezone
 
-
-def load_events(path) -> list:
-    with open(path, encoding="utf-8") as handle:
-        return [json.loads(line) for line in handle if line.strip()]
+HOLD_TIME = timedelta(minutes=15)
 
 
-def _sort_key(event):
-    return (datetime.fromisoformat(event["at"]), event["source"], event["seq"])
+class OutOfStock(Exception):
+    pass
 
 
-def replay(events) -> dict:
-    """Return {sku: {"on_hand": int, "history": [event_id, ...]}}."""
-    stock = {}
-    seen = set()
-    applied = {}
-    for event in sorted(events, key=_sort_key):
-        identity = (event["source"], event["event_id"])
-        if identity in seen:
-            continue
-        seen.add(identity)
-        record = stock.setdefault(event["sku"], {"on_hand": 0, "history": []})
-        kind, quantity = event["kind"], event["qty"]
-        if kind == "void":
-            record["on_hand"] -= applied.get((event["source"], event["ref"]), 0)
-        elif kind == "receive":
-            record["on_hand"] += quantity
-        elif kind == "ship":
-            record["on_hand"] -= quantity
-        elif kind == "adjust":
-            record["on_hand"] += quantity
-        elif kind == "stocktake":
-            record["on_hand"] = quantity
-        else:
-            raise ValueError(f"unknown event kind: {kind}")
-        if kind in ("receive", "adjust"):
-            applied[(event["source"], event["event_id"])] = quantity
-        elif kind == "ship":
-            applied[(event["source"], event["event_id"])] = -quantity
-        record["history"].append(event["event_id"])
-    return stock
+class ReservationError(Exception):
+    pass
+
+
+class ReservationBook:
+    def __init__(self, stock, clock):
+        """stock is the output of ledger.replay; clock() returns an aware datetime."""
+        self._stock = dict(stock)
+        self._clock = clock
+        self._holds = {}
+
+    def _now(self):
+        return self._clock()
+
+    def _purge(self):
+        now = self._now()
+        for order_id in [o for o, h in self._holds.items() if now > h["expires_at"]]:
+            del self._holds[order_id]
+
+    def _held(self, sku) -> int:
+        return sum(hold["lines"].get(sku, 0) for hold in self._holds.values())
+
+    def available(self, sku) -> int:
+        self._purge()
+        on_hand = self._stock.get(sku, {}).get("on_hand", 0)
+        return max(on_hand - self._held(sku), 0)
+
+    def reserve(self, order_id, lines) -> None:
+        """lines is a list of (sku, quantity) pairs."""
+        self._purge()
+        wanted = {}
+        for sku, quantity in lines:
+            if quantity <= 0:
+                raise ValueError("quantity must be positive")
+            wanted[sku] = wanted.get(sku, 0) + quantity
+        if order_id in self._holds:
+            if self._holds[order_id]["lines"] == wanted:
+                return
+            raise ReservationError("order already holds different stock")
+        held = {}
+        for sku, quantity in lines:
+            if held.get(sku, 0) + quantity > self.available(sku):
+                raise OutOfStock(sku)
+            held[sku] = held.get(sku, 0) + quantity
+        self._holds[order_id] = {"lines": held, "expires_at": self._now() + HOLD_TIME}
+
+    def release(self, order_id) -> None:
+        self._holds.pop(order_id, None)
+
+    def commit(self, order_id) -> None:
+        self._purge()
+        hold = self._holds.pop(order_id, None)
+        if hold is None:
+            raise ReservationError("no active hold for this order")
+        for sku, quantity in hold["lines"].items():
+            self._stock[sku]["on_hand"] -= quantity
+
+    def snapshot(self) -> dict:
+        return dict(self._stock)

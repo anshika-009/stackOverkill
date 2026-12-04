@@ -23,9 +23,16 @@ class QuoteService:
         return copy.deepcopy(self._cache[key])
 
     def _apply_bulk(self, goods) -> None:
+        by_sku = {}
         for line in goods:
-            unit_price = line["gross_cents"] // line["quantity"]
-            line["net_cents"] -= bulk_discount(unit_price, line["quantity"])
+            by_sku.setdefault(line["sku"], []).append(line)
+        for lines in by_sku.values():
+            quantity = sum(line["quantity"] for line in lines)
+            gross = sum(line["gross_cents"] for line in lines)
+            discount = bulk_discount(gross // quantity, quantity)
+            shares = allocate(discount, [line["gross_cents"] for line in lines])
+            for line, share in zip(lines, shares):
+                line["net_cents"] -= share
 
     def _build(self, cart, coupon) -> dict:
         lines = []

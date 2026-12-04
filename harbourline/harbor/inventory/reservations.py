@@ -22,7 +22,7 @@ class ReservationBook:
         self._holds = {}
 
     def _now(self):
-        return self._clock()
+        return self._clock().astimezone(timezone.utc)
 
     def _purge(self):
         now = self._now()

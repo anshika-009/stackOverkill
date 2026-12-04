@@ -68,4 +68,4 @@ class ReservationBook:
             self._stock[sku]["on_hand"] -= quantity
 
     def snapshot(self) -> dict:
-        return dict(self._stock)
+        return copy.deepcopy(self._stock)

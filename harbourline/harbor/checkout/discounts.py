@@ -50,4 +50,10 @@ def allocate(total_cents: int, weights: list) -> list:
     if weight_sum == 0:
         return [0 for _ in weights]
     shares = [total_cents * w // weight_sum for w in weights]
+    # Hand the spare cents, one each, to the lines that lost the largest fraction.
+    # On a tie the earlier line wins.
+    remainders = [total_cents * w % weight_sum for w in weights]
+    order = sorted(range(len(weights)), key=lambda i: (-remainders[i], i))
+    for i in order[: total_cents - sum(shares)]:
+        shares[i] += 1
     return shares

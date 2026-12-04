@@ -9,10 +9,9 @@ GIFT_CARD_PREFIX = "GIFT-"
 
 
 class QuoteService:
-    _cache: dict = {}
-
     def __init__(self, catalog):
         self.catalog = catalog
+        self._cache = {}
 
     def quote(self, cart, coupon=None) -> dict:
         """cart is a list of (sku, quantity) pairs."""
